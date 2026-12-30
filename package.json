@@ -1,0 +1,33 @@
+{
+  "name": "dsh-subagent-router",
+  "version": "2.0.2",
+  "type": "module",
+  "description": "Route subagent delegations to cost-appropriate models: five task tiers, four runtime modes plus custom mode, whitelist-aware fallback, and a visual settings page.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "dsh": {
+    "runtime": "host",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "license": "MIT"
+}

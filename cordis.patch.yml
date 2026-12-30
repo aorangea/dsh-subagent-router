@@ -1,0 +1,54 @@
+# dsh-subagent-router —— bundle patch：插入本插件的 loader row。
+# 运行模式 runtimeMode：
+#   economy  极致省钱   [0,0,1,2,3] 档
+#   balanced 智能均衡   [0,1,2,3,4] 档（默认，按五档推荐映射）
+#   quality  质量优先   [1,2,3,4,4] 档
+#   max      全力旗舰   [4,4,4,4,4] 档
+#   custom   自定义     由 customRoutes 为每个任务档位单独指定模型
+# 执行方式 mode：
+#   deny（默认，与 auto-review 兼容）= 未显式选路且命中档位时拒绝并提示建议路由
+#   rewrite = 直接改写调用参数（与 auto-review 完整性检查冲突，一般不要启用）
+#   off = 只保留提示词指南，不拦截
+# routes 顺序即五档阶梯：simple → simple-code → standard-dev → complex → flagship。
+# 首选模型不在白名单时按“先更强、后更弱”的相邻档位回落；可在设置页可视化修改。
+- insert:
+    - id: subagent-router
+      name: 'dsh-subagent-router'
+      config:
+        enabled: true
+        mode: deny
+        runtimeMode: balanced
+        toolName: subagent
+        annotateResults: true
+        routes:
+          - id: simple
+            label: 简单信息处理
+            description: 搜索、读取、提取、分类、整理、总结
+            provider: opencode
+            model: deepseek-v4.1-flash-free
+            keywords: [搜索, 检索, 查找, 查询, 读取, 收集, 汇总, 总结, 摘要, 整理, 提取, 抽取, 分类, 翻译, 转写, 校对, 格式化, 排版, 列出, 清单, 筛选, 去重, search, lookup, read file, extract, classify, summarize, organize, translate, format, gather, list]
+          - id: simple-code
+            label: 简单代码 / 文档 / 测试
+            description: 简单代码修改、文档编写、测试编写
+            provider: opencode-go
+            model: deepseek-v4.1-flash
+            keywords: [简单代码, 简单修改, 简单实现, 简单修复, 小改, 改文案, 修改文案, 文档编写, 写文档, 写测试, 测试编写, 编写测试, 单元测试, 写注释, 写函数, 改配置, 改样式, 写脚本, simple code, small fix, simple change, write docs, write tests, unit test, add comment]
+          - id: standard-dev
+            label: 中等复杂度开发
+            description: 功能实现、重构、模块级调试
+            provider: opencode-go
+            model: glm-5.3
+            keywords: [实现, 功能, 开发, 编码, 写代码, 编程, 重构, 模块, 接口, 修复, 调试, 排查, 脚本, 测试, 代码审查, 代码实现, 中等复杂度, implement, develop, feature, refactor, module, debug, fix bug, code review, programming]
+          - id: complex
+            label: 复杂推理 / 跨模块调试
+            description: 复杂推理、跨模块调试、根因分析、架构设计
+            provider: opencode-go
+            model: kimi-k3.1-pro
+            keywords: [复杂推理, 跨模块, 深度分析, 深入分析, 根因, 架构设计, 设计方案, 技术选型, 性能瓶颈, 并发, 分布式, 安全审计, 多模块, 复杂调试, 疑难, deep analysis, cross-module, root cause, architecture, concurrency, distributed, performance profile]
+          - id: flagship
+            label: 旗舰任务
+            description: 关键决策、大型重构、高难度疑难问题
+            provider: gpt
+            model: gpt-6.3-astra
+            keywords: [旗舰, 最高难度, 最复杂, 关键决策, 核心架构, 系统设计, 从零设计, 大型重构, 高难度, critical decision, flagship, hardest, system architecture]
+        customRoutes: {}
